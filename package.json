@@ -1,0 +1,18 @@
+{
+  "type": "module",
+  "name": "stremio-vietnamese-subtitles",
+  "version": "1.0.3",
+  "main": "src/worker.js",
+  "scripts": {
+    "test": "node --test test/release.test.js test/subtitle.test.js",
+    "test:full": "node --test test/*.test.js",
+    "lint": "eslint src test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0"
+  },
+  "license": "MIT",
+  "description": "Stremio addon (Cloudflare Worker) that serves only Vietnamese subtitles whose timing is cross-checked against the playing release"
+}

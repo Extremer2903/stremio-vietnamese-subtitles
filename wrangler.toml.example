@@ -1,0 +1,14 @@
+# Copy to wrangler.toml and fill in your own values. Never commit real ids or secrets.
+name = "stremio-vi-subs"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "<YOUR_KV_NAMESPACE_ID>"
+
+[[services]]
+binding = "SELF"
+service = "stremio-vi-subs"
+
+# Secret (do not put in this file):  npx wrangler secret put SECRET
