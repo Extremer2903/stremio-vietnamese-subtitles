@@ -55,15 +55,20 @@ export function selectCandidates(all, { filename, season, episode }) {
   return [...vie, ...eng].map((c, i) => ({ ...c, id: `c${i}` }));
 }
 
+const TYPES = new Set(['movie', 'series']);
+const ID_RE = /^tt\d+(?::\d{1,4}:\d{1,5})?$/;
+
 /** Parse a Stremio subtitles path: /subtitles/<type>/<id>[/<extra>].json */
 export function parseSubtitlesPath(pathname) {
   const m = /^\/subtitles\/([^/]+)\/([^/]+?)(?:\/([^/]+?))?\.json$/.exec(pathname);
   if (!m) return null;
   const type = decodeURIComponent(m[1]);
   const id = decodeURIComponent(m[2]);
+  // Both go into the upstream addon URLs, so accept only the shapes Stremio sends
+  // (a decoded "/" or ".." would otherwise reach other paths on those hosts).
+  if (!TYPES.has(type) || !ID_RE.test(id)) return null;
   const extra = Object.fromEntries(new URLSearchParams(m[3] || ''));
   const [imdb, s, e] = id.split(':');
-  if (!/^tt\d+$/.test(imdb)) return null;
   const season = s !== undefined ? Number(s) : null;
   const episode = e !== undefined ? Number(e) : null;
   return {
@@ -85,5 +90,5 @@ export function listUrl(base, req) {
     if (req[k]) parts.push(`${k}=${encodeURIComponent(req[k])}`);
   }
   const ex = parts.join('&');
-  return `${base}/subtitles/${req.type}/${req.id}${ex ? `/${ex}` : ''}.json`;
+  return `${base}/subtitles/${encodeURIComponent(req.type)}/${encodeURIComponent(req.id).replace(/%3A/g, ':')}${ex ? `/${ex}` : ''}.json`;
 }
