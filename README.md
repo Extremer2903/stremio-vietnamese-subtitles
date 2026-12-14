@@ -6,6 +6,13 @@ only Vietnamese subtitles whose timing has been cross-checked against the releas
 > Built by a non-programmer. The owner (an ex-HR lead in Ho Chi Minh City) described the problem and acceptance
 > criteria; a team of Grok Bots wrote, tested and reviewed the code. See [How it was built](#how-it-was-built).
 
+## Why this exists
+
+I want to help Vietnamese people access art-house and independent films more easily. This addon is free for
+everyone and serves subtitles only, never video. Next on the roadmap is a free real-time subtitle app that
+listens to the film's audio and translates it into Vietnamese as the film plays, targeting at least 80% of the
+quality of human-translated subtitles.
+
 ## Problem
 
 Free subtitle addons return many Vietnamese files for one title, but most are cut for a different release
