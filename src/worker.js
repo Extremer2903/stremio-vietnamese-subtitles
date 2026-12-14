@@ -2,7 +2,7 @@
 import { decodeBytes, parseCues, profile, toVtt } from './subtitle.js';
 import { rankCandidates } from './rank.js';
 import { SOURCES, listUrl, normalise, parseSubtitlesPath, selectCandidates } from './sources.js';
-import { fetchWithTimeout, sha1Hex, signToken, sleep, verifyToken } from './util.js';
+import { fetchWithTimeout, safeEqual, sha1Hex, signToken, sleep, verifyToken } from './util.js';
 
 export const VERSION = '1.0.3';
 const UA = { 'User-Agent': 'Mozilla/5.0 (vi-subs Stremio addon)' };
@@ -99,7 +99,9 @@ function label(r) {
 async function handleSubtitles(request, env, ctx, req) {
   const started = Date.now();
   const resultKey = `r:${VERSION}:${await sha1Hex([req.type, req.id, req.filename, req.videoSize, req.videoHash].join('|'))}`;
-  const debug = env.DEBUG === '1' || new URL(request.url).searchParams.get('debug') === env.SECRET;
+  // Debug output by a separate DEBUG_KEY, so the signing SECRET never has to appear in a URL.
+  const debugParam = new URL(request.url).searchParams.get('debug');
+  const debug = env.DEBUG === '1' || (!!env.DEBUG_KEY && !!debugParam && safeEqual(debugParam, env.DEBUG_KEY));
   const cached = debug ? null : await kvGet(env, resultKey);
   if (cached) return json(cached, 200, 3600);
 
@@ -200,7 +202,7 @@ async function route(request, env, ctx, path) {
   try {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (path === '/' || path === '/manifest.json') return json(MANIFEST, 200, 3600);
-    if (path === '/health') return json({ ok: true, version: VERSION });
+    if (path === '/health') return json({ ok: !!env.SECRET, version: VERSION, ...(env.SECRET ? {} : { error: 'SECRET not set' }) }, env.SECRET ? 200 : 503);
     if (path.startsWith('/a/')) {
       const p = await verifyToken(env.SECRET, path.slice(3));
       if (!p || typeof p.u !== 'string') return json({ ok: false, error: 'bad token' }, 403);
@@ -208,6 +210,7 @@ async function route(request, env, ctx, path) {
     }
     if (path.startsWith('/s/') && path.endsWith('.vtt')) return handleServe(env, path.slice(3, -4));
     const req = parseSubtitlesPath(path);
+    if (req && !env.SECRET) return json({ subtitles: [], error: 'SECRET not set' }, 200, 60);
     if (req) return handleSubtitles(request, env, ctx, req);
     if (path.startsWith('/subtitles/')) return json({ subtitles: [] }, 200, 86400); // non-IMDb ids
     return json({ error: 'not found' }, 404);

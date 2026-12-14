@@ -31,10 +31,20 @@ export async function signToken(secret, payload) {
   return `${body}.${b64url(await hmac(secret, body))}`;
 }
 
+/** Compares two strings in time that does not depend on where they first differ. */
+export function safeEqual(a, b) {
+  a = String(a);
+  b = String(b);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
 export async function verifyToken(secret, token) {
+  if (!secret) return null;
   const [body, sig] = String(token).split('.');
   if (!body || !sig) return null;
-  if (b64url(await hmac(secret, body)) !== sig) return null;
+  if (!safeEqual(b64url(await hmac(secret, body)), sig)) return null;
   try {
     return JSON.parse(new TextDecoder().decode(fromB64url(body)));
   } catch {

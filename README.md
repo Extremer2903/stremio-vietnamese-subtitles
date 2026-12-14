@@ -60,11 +60,17 @@ flowchart TD
    `<YOUR_KV_NAMESPACE_ID>`).
 3. `npx wrangler secret put SECRET` (any long random string; used to sign subtitle tokens).
 4. `npx wrangler deploy`, then add `https://<your-worker>.workers.dev/manifest.json` in Stremio.
+5. Check `https://<your-worker>.workers.dev/health`: it answers `{"ok":true,...}`, or `503 SECRET not set` if step 3 was
+   skipped.
+
+Optional: `npx wrangler secret put DEBUG_KEY` (another random string) lets you add `?debug=<DEBUG_KEY>` to a
+`/subtitles/...json` request to see which files were found, dropped and why. The signing `SECRET` is never used in
+URLs.
 
 ## Tests
 
 ```bash
-npm test        # unit tests for release-name parsing and subtitle parsing
+npm test        # release-name and subtitle parsing, Worker routes, and the whole pipeline on generated subtitles
 npm run lint
 ```
 
