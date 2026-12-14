@@ -4,7 +4,7 @@
   "version": "1.0.3",
   "main": "src/worker.js",
   "scripts": {
-    "test": "node --test test/release.test.js test/subtitle.test.js",
+    "test": "node --test test/release.test.js test/subtitle.test.js test/routes.test.js",
     "test:full": "node --test test/*.test.js",
     "lint": "eslint src test"
   },
